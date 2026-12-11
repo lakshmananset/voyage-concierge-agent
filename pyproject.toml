@@ -1,0 +1,88 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "voyage-concierge-agent"
+version = "1.0.0"
+description = "Production-grade multi-agent Smart Multi-City Travel & Budget Concierge built with Google ADK 2.x."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+authors = [
+  { name = "Voyage Concierge Contributors" },
+]
+keywords = ["google-adk", "ai-agents", "multi-agent", "concierge", "opentelemetry", "mcp", "a2a"]
+dependencies = [
+  "google-adk>=2.14.0,<3.0.0",
+  "fastapi>=0.115.0,<1.0.0",
+  "uvicorn[standard]>=0.34.0,<1.0.0",
+  "pydantic>=2.10.0,<3.0.0",
+  "pydantic-settings>=2.7.0,<3.0.0",
+  "python-dotenv>=1.0.1,<2.0.0",
+  "opentelemetry-api>=1.30.0,<2.0.0",
+  "opentelemetry-sdk>=1.30.0,<2.0.0",
+  "opentelemetry-exporter-otlp-proto-http>=1.30.0,<2.0.0",
+  "httpx>=0.27.0,<1.0.0",
+  "mcp>=1.0.0,<3.0.0",
+]
+
+[project.optional-dependencies]
+db = [
+  "google-adk[db]>=2.14.0,<3.0.0",
+]
+gcp = [
+  "google-cloud-aiplatform>=1.80.0",
+  "opentelemetry-exporter-gcp-trace>=1.8.0",
+]
+dev = [
+  "pytest>=8.3.0",
+  "pytest-asyncio>=0.25.0",
+  "pytest-cov>=6.0.0",
+  "ruff>=0.9.0",
+  "mypy>=1.14.0",
+  "types-PyYAML>=6.0.12",
+]
+
+[project.scripts]
+voyage-api = "app.server:main"
+voyage-mcp = "voyage_concierge.mcp_server.travel_catalog_server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["voyage_concierge", "app"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "integration: tests requiring live GOOGLE_API_KEY or Vertex AI credentials",
+  "eval: agent evaluation suite tests",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["voyage_concierge", "app", "tests", "evals", "deployment"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["B008"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+files = ["voyage_concierge", "app", "evals"]
+
+[tool.coverage.run]
+source = ["voyage_concierge", "app"]
+omit = ["*/__init__.py"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 75

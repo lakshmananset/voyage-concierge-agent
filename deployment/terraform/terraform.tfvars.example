@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars (gitignored) and supply your own GCP values.
+project_id            = "your-gcp-project-id"
+region                = "us-central1"
+environment           = "staging"
+service_name          = "voyage-concierge-agent"
+container_image       = "us-central1-docker.pkg.dev/your-gcp-project-id/voyage-concierge-agent-containers/voyage-concierge-agent:latest"
+voyage_model          = "gemini-2.5-flash"
+min_instances         = 0
+max_instances         = 5
+allow_unauthenticated = false
